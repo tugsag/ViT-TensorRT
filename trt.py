@@ -77,7 +77,7 @@ def pytorch_test(test_loader, model_path='raw_vit.pt', device='cuda:0'):
     print("loss: ", test_loss / len(test_loader))
     print("acc: ", metric.compute().cpu().item())
 
-def trt_engine_test(test_loader, model_path='raw_vit.engine', batch_size=4096):
+def trt_engine_test(test_loader, model_path='vit_int8.engine', batch_size=4096):
     metric = torchmetrics.classification.Accuracy(task='multiclass', num_classes=10)
 
     runtime = trt.Runtime(trt.Logger(trt.Logger.WARNING))
@@ -122,14 +122,6 @@ def trt_engine_test(test_loader, model_path='raw_vit.engine', batch_size=4096):
 
 if __name__ == '__main__':
     # convert_to_onnx('raw_vit.pt')
-    import time
-
     train_loader, test_loader = build_dataloaders(distributed=False)
-
-    start = time.time()
-    pytorch_test(train_loader)
-    print('torch: ', time.time() - start)
-
-    start = time.time()
+    # pytorch_test(train_loader)
     trt_engine_test(train_loader)
-    print('trt: ', time.time() - start)
